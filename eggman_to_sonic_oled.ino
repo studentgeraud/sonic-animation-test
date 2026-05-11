@@ -8,6 +8,10 @@
 #define OLED_ADDRESS 0x3C
 #define SDA_PIN 21
 #define SCL_PIN 22
+#define MORPH_FRAMES 48
+#define MORPH_FRAME_DELAY_MS 55
+#define HOLD_FRAMES 32
+#define HOLD_FRAME_DELAY_MS 70
 
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
@@ -79,9 +83,11 @@ void drawVictoryText(bool blinkOn) {
 }
 
 void setup() {
+  Serial.begin(115200);
   Wire.begin(SDA_PIN, SCL_PIN);
 
   if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS)) {
+    Serial.println("SSD1306 init failed. Check wiring and I2C address.");
     for (;;) {
       delay(1000);
     }
@@ -92,21 +98,21 @@ void setup() {
 }
 
 void loop() {
-  for (int frame = 0; frame <= 48; frame++) {
-    float t = frame / 48.0f;
+  for (int frame = 0; frame <= MORPH_FRAMES; frame++) {
+    float t = frame / (float)MORPH_FRAMES;
     display.clearDisplay();
     drawMorphFace(t);
     drawVictoryText(t > 0.6f && (frame % 4 < 2));
     display.display();
-    delay(55);
+    delay(MORPH_FRAME_DELAY_MS);
   }
 
-  for (int hold = 0; hold < 32; hold++) {
+  for (int hold = 0; hold < HOLD_FRAMES; hold++) {
     float pulse = (hold % 8 < 4) ? 1.0f : 0.92f;
     display.clearDisplay();
     drawMorphFace(pulse);
     drawVictoryText(hold % 2 == 0);
     display.display();
-    delay(70);
+    delay(HOLD_FRAME_DELAY_MS);
   }
 }
