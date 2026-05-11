@@ -12,6 +12,7 @@
 #define MORPH_FRAME_DELAY_MS 55
 #define HOLD_FRAMES 32
 #define HOLD_FRAME_DELAY_MS 70
+#define SPARKLE_BLINK_MS 140
 
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
@@ -64,7 +65,7 @@ void drawMorphFace(float t) {
   display.drawLine(cx, mouthY + smile, cx + mouthW / 2, mouthY, SSD1306_WHITE);
 
   if (t > 0.75f) {
-    int sparkleOffset = ((millis() / 140) % 2 == 0) ? 0 : 1;
+    int sparkleOffset = ((millis() / SPARKLE_BLINK_MS) % 2 == 0) ? 0 : 1;
     display.drawPixel(cx - 24, cy - 20 - sparkleOffset, SSD1306_WHITE);
     display.drawPixel(cx + 24, cy - 20 + sparkleOffset, SSD1306_WHITE);
     display.drawPixel(cx - 26, cy - 18, SSD1306_WHITE);
@@ -108,9 +109,9 @@ void loop() {
   }
 
   for (int hold = 0; hold < HOLD_FRAMES; hold++) {
-    float pulse = (hold % 8 < 4) ? 1.0f : 0.92f;
+    float morphParameter = (hold % 8 < 4) ? 1.0f : 0.92f;
     display.clearDisplay();
-    drawMorphFace(pulse);
+    drawMorphFace(morphParameter);
     drawVictoryText(hold % 2 == 0);
     display.display();
     delay(HOLD_FRAME_DELAY_MS);
