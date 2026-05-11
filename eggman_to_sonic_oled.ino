@@ -13,6 +13,8 @@
 #define HOLD_FRAMES 32
 #define HOLD_FRAME_DELAY_MS 70
 #define SPARKLE_BLINK_MS 140
+#define TEXT_APPEAR_THRESHOLD 0.6f
+#define TEXT_BLINK_CYCLE_FRAMES 4
 
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
@@ -103,15 +105,15 @@ void loop() {
     float t = frame / (float)MORPH_FRAMES;
     display.clearDisplay();
     drawMorphFace(t);
-    drawVictoryText(t > 0.6f && (frame % 4 < 2));
+    drawVictoryText(t > TEXT_APPEAR_THRESHOLD && (frame % TEXT_BLINK_CYCLE_FRAMES < 2));
     display.display();
     delay(MORPH_FRAME_DELAY_MS);
   }
 
   for (int hold = 0; hold < HOLD_FRAMES; hold++) {
-    float morphParameter = (hold % 8 < 4) ? 1.0f : 0.92f;
+    float pulseAnimationValue = (hold % 8 < 4) ? 1.0f : 0.92f;
     display.clearDisplay();
-    drawMorphFace(morphParameter);
+    drawMorphFace(pulseAnimationValue);
     drawVictoryText(hold % 2 == 0);
     display.display();
     delay(HOLD_FRAME_DELAY_MS);
